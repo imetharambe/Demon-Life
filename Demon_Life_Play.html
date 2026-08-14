@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demon Life</title>
+<style>
+body{margin:0;background:#0b0b10;color:#eee;font-family:system-ui;padding:12px}.wrap{max-width:760px;margin:auto}
+.card{background:#1b1b24;border:1px solid #353542;border-radius:16px;padding:15px;margin:10px 0}
+h1{margin:4px 0}.muted{color:#aaa}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{background:#272733;padding:9px;border-radius:10px;text-align:center}.stat b{display:block;font-size:20px}
+button{width:100%;padding:12px;margin:4px 0;background:#30303d;color:white;border:1px solid #484857;border-radius:10px;font-size:15px}button:hover{background:#414151}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.log{max-height:330px;overflow:auto}.event{padding:10px 0;border-top:1px solid #343440}.good{color:#a8f3b0}.bad{color:#ff9696}.tag{display:inline-block;padding:4px 8px;border-radius:99px;background:#39303f;margin:2px;font-size:12px}
+input,select{width:100%;padding:11px;background:#101017;color:#fff;border:1px solid #444;border-radius:9px;margin:4px 0 9px}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+let g=null;
+const breaths=["Water","Thunder","Flame","Wind","Mist","Stone","Beast","Sound","Love","Serpent"];
+const demons=["Swamp Demon","Hand Demon","Spider Demon","Temple Demon","Horned Demon","Lower Moon","Upper Moon"];
+const bloodArts=["Blood Spears","Temari","Ice Lotus","Shadow Clones","Flame Web","Wooden Prison","Blood Blades"];
+function setup(){app.innerHTML=`<div class=card><h1>⚔️ Demon Life</h1><p class=muted>Live an entire life in a Demon Slayer-inspired world.</p><label>Name</label><input id=n placeholder="Name"><label>Origin</label><select id=o><option>Village</option><option>City</option><option>Mountain</option><option>Forest</option></select><button onclick=start()>Begin Life</button></div>`}
+function start(){g={name:n.value||"Unknown",origin:o.value,age:13,health:100,str:30,spd:30,sword:20,will:35,money:500,xp:0,rank:"Civilian",breath:"None",relationships:30,alive:true,arts:[],log:[]};add("Your story begins at age 13.");render()}
+function add(x){g.log.unshift(x)}
+function clamp(x){return Math.max(0,Math.min(100,x))}
+function render(){if(!g)return setup();let S=(n,v)=>`<div class=stat>${n}<b>${v}</b></div>`;
+app.innerHTML=`<div class=card><h1>⚔️ ${g.name}</h1><span class=tag>${g.rank}</span><span class=tag>${g.breath} Breathing</span><span class=tag>Age ${g.age}</span><p>¥${g.money.toLocaleString()} • XP ${g.xp}</p></div>
+<div class=stats>${S("Health",g.health)}${S("Strength",g.str)}${S("Speed",g.spd)}${S("Sword",g.sword)}${S("Will",g.will)}${S("Bond",g.relationships)}</div>
+<div class=card><h3>Life</h3><div class=grid><button onclick=train()>Train</button><button onclick=mission()>Mission</button><button onclick=breathing()>Breathing</button><button onclick=hashira()>Hashira Training</button><button onclick=relationships()>Relationships</button><button onclick=shop()>Nichirin Shop</button><button onclick=demonEncounter()>Explore</button><button onclick=ageUp()>Age Up</button></div></div>
+<div class=card><h3>Special Paths</h3><button onclick=demonize()>🩸 Become a Demon</button><button onclick=finalBattle()>👹 Challenge a Major Demon</button></div>
+<div class=card><h3>Life Events</h3><div class=log>${g.log.map(x=>`<div class=event>${x}</div>`).join("")}</div></div>`}
+function train(){let r=Math.random();if(r<.3){g.str+=5;add("Strength training paid off. Strength +5.")}else if(r<.6){g.spd+=5;add("You trained your footwork. Speed +5.")}else{g.sword+=6;add("Your sword forms sharpen. Sword +6.")}g.will+=1;g.xp+=10;rank();render()}
+function breathing(){if(g.breath!="None"){add("You already have "+g.breath+" Breathing.");return render()}if(g.will<45){g.will+=5;add("A mentor says you aren't ready yet. Willpower +5.")}else{g.breath=breaths[Math.floor(Math.random()*breaths.length)];g.sword+=12;g.xp+=25;add(`<span class=good>You learned ${g.breath} Breathing!</span>`)}render()}
+function mission(){if(g.rank=="Civilian"){add("You cannot accept Corps missions yet. Train and seek Final Selection.");return render()}let enemy=demons[Math.min(6,Math.floor(Math.random()*7))], power=g.str+g.spd+g.sword+g.will+(g.breath!="None"?35:0), diff=80+Math.random()*180;
+if(power>diff){let pay=200+Math.floor(Math.random()*600);g.money+=pay;g.xp+=25;g.health-=Math.floor(Math.random()*10);add(`<span class=good>Mission success:</span> ${enemy} defeated. +¥${pay}`)}else{g.health-=20+Math.floor(Math.random()*30);add(`<span class=bad>${enemy} overwhelmed you.</span> You escaped, barely.`)}death();rank();render()}
+function rank(){if(g.rank=="Civilian"&&g.age>=14&&(g.sword>=45||g.will>=55)){g.rank="Demon Slayer";g.xp+=25;add("🔥 You passed Final Selection and joined the Corps!")}if(g.rank=="Demon Slayer"&&g.xp>=100)g.rank="Kanoe";if(g.rank=="Kanoe"&&g.xp>=180&&g.sword>=70)g.rank="Hashira Candidate";if(g.rank=="Hashira Candidate"&&g.xp>=280&&g.sword>=90){g.rank="Hashira";add("<span class=good>🌟 You became a HASHIRA!</span>")}}
+function hashira(){if(g.rank=="Hashira"||g.rank=="Hashira Candidate"){g.sword+=8;g.spd+=6;g.will+=6;g.xp+=20;add("A Hashira puts you through brutal training.")}else add("A Hashira refuses to train you until you prove yourself.");render()}
+function relationships(){let r=Math.random();if(r<.5){g.relationships+=8;add("You formed a strong bond with another Slayer.")}else{g.relationships-=5;add("A disagreement strains one of your friendships.")}g.relationships=clamp(g.relationships);render()}
+function shop(){if(g.money<300)add("You need ¥300 for a sword upgrade.");else{g.money-=300;g.sword+=10;add("Your Nichirin sword was upgraded. Sword +10.")}render()}
+function demonEncounter(){if(Math.random()<.55){g.xp+=12;g.will+=3;add("You explored a dangerous forest and returned safely.")}else{g.health-=12;add("A demon ambushed you during your exploration.")}death();render()}
+function demonize(){if(g.rank=="Demon"){add("You are already a demon.");return render()}if(g.health<30){g.rank="Demon";g.breath="None";g.arts=[bloodArts[Math.floor(Math.random()*bloodArts.length)]];g.str+=25;g.spd+=20;g.health=100;add("<span class=bad>🩸 You accepted demon blood.</span> Your Blood Demon Art: "+g.arts[0]);}else add("A demon offers you power, but you resist. You need to be near death to accept.");render()}
+function finalBattle(){let boss=g.rank=="Demon"?"Muzan":(g.rank=="Hashira"?"Upper Moon":"Lower Moon");let power=g.str+g.spd+g.sword+g.will+(g.arts.length*40);let need=boss=="Muzan"?300:boss=="Upper Moon"?240:150;if(power>=need){g.xp+=80;g.money+=1000;add(`<span class=good>⚔️ You defeated ${boss}!</span> Your legend grows.`);if(boss=="Muzan"&&g.rank!="Demon")g.rank="Legendary Slayer"}else{g.health-=45;add(`<span class=bad>${boss} defeated you.</span> You survive, but barely.`)}death();render()}
+function ageUp(){g.age++;let r=Math.random();if(r<.18){g.money+=300;add("A traveler rewards you for helping them.")}else if(r<.35){g.will+=5;add("A hard year makes you stronger mentally.")}else if(r<.48){g.health-=10;add("Illness weakens you this year.")}else add("Another year passes.");if(g.age>=16&&g.rank=="Civilian"&&g.sword<45&&g.will<55)add("Rumors of demons spread. You need to prepare.");rank();death();render()}
+function death(){if(g.health<=0){g.health=0;g.alive=false;add("<span class=bad><b>Your journey has ended.</b></span>")}if(g.age>=90){g.alive=false;add("You lived to an old age and passed peacefully.")}if(!g.alive){document.querySelectorAll("button").forEach(b=>b.disabled=true)}}
+setup();
+</script></body></html>
